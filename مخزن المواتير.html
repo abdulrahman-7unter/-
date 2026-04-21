@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ نظام إدارة المخزون | تصميم Dark Corporate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- التصميم العام والخطوط (Dark Mode Base) --- */
+        body {
+            background: #121212;
+            /* رمادي داكن جداً */
+            color: #f0f0f0;
+            /* نص فاتح نقي */
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            direction: rtl;
+            text-align: right;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        h2,
+        h3 {
+            color: #00c0ff;
+            /* أزرق كهربائي لامع */
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 192, 255, 0.2);
+            /* خط فاصل خفيف */
+        }
+
+        /* --- شريط التنقل العلوي (Navigation Bar) --- */
+        #top-nav {
+            background: #1e1e1e;
+            /* كحلي داكن للخلفية */
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid #00c0ff;
+            /* خط مميز */
+        }
+
+        .nav-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 500;
+            font-size: 1em;
+            margin: 0 2px;
+            color: #f0f0f0;
+        }
+
+        .nav-item:hover {
+            background: #2a2a2a;
+            color: #00c0ff;
+        }
+
+        .nav-item.active {
+            background: #007bff;
+            /* أزرق مشرق للتفعيل */
+            font-weight: 600;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+        }
+
+        #top-nav>div:first-child {
+            color: #00c0ff;
+            /* لون الشعار */
+        }
+
+        /* --- لوحة التحكم (Dashboard/Summary Cards) --- */
+        #dashboard-summary {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+
+        .summary-card {
+            background: #1e1e1e;
+            /* خلفية البطاقة الداكنة */
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-width: 250px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s, background 0.3s;
+            border: 1px solid #333;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            background: #2a2a2a;
+            box-shadow: 0 6px 15px rgba(0, 192, 255, 0.2);
+        }
+
+        .summary-card h4 {
+            color: #b0b0b0;
+            /* رمادي فاتح لعنوان البطاقة */
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .summary-card p {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #00c0ff;
+            /* أزرق كهربائي للقيمة */
+        }
+
+        .summary-card[style*="#4caf50"] {
+            border-left: 5px solid #28a745;
+        }
+
+        /* أخضر لنجاح / رصيد */
+        .summary-card[style*="#2196f3"] {
+            border-left: 5px solid #007bff;
+        }
+
+        /* أزرق للمعلومات */
+        .summary-card[style*="#f44336"] {
+            border-left: 5px solid #dc3545;
+        }
+
+        /* أحمر للتنبيهات */
+
+        /* --- تنسيق عام للحقول والأزرار --- */
+        input,
+        select,
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.3s;
+            box-sizing: border-box;
+            background: #2a2a2a;
+            /* خلفية داكنة للحقول */
+            color: #f0f0f0;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #00c0ff;
+            box-shadow: 0 0 5px rgba(0, 192, 255, 0.5);
+            outline: none;
+        }
+
+        button {
+            background: #007bff;
+            /* أزرق مشرق للأزرار الرئيسية */
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #0056b3;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.7);
+        }
+
+        /* زر تصدير البيانات / الثانوي */
+        #exportDataBtn,
+        #importDataBtn {
+            background: #444;
+        }
+
+        #exportDataBtn:hover,
+        #importDataBtn:hover {
+            background: #555;
+            color: #00c0ff;
+        }
+
+        /* --- حاويات الأقسام (Page Views) --- */
+        .page-view {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        /* --- بطاقة الإدخال وصناديق الحركة (Add Card & Movement Boxes) --- */
+        #input-card,
+        .movement-box,
+        .management-card {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .movement-box h3,
+        .management-card h3 {
+            color: #00c0ff;
+            flex-basis: 100%;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 192, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        #input-card select,
+        #input-card input {
+            flex-basis: 30%;
+            min-width: 200px;
+        }
+
+        #input-card button {
+            flex-basis: 48%;
+        }
+
+        /* ألوان أزرار الحركة */
+        #addBtn {
+            background: #28a745;
+        }
+
+        #addBtn:hover {
+            background: #1e7e34;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+        }
+
+        #outgoingBtn {
+            background: #dc3545;
+        }
+
+        #outgoingBtn:hover {
+            background: #c82333;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);
+        }
+
+        #outgoSubmitBtn {
+            background: #dc3545;
+        }
+
+        #outgoSubmitBtn:hover {
+            background: #c82333;
+        }
+
+        #transferSubmitBtn {
+            background: #00c0ff;
+        }
+
+        #transferSubmitBtn:hover {
+            background: #00a0d4;
+            box-shadow: 0 0 10px rgba(0, 192, 255, 0.5);
+        }
+
+        /* --- الجداول الرئيسية (Inventory Tables) */
+        .category-box {
+            background: #1e1e1e;
+            border-radius: 8px;
+            margin-top: 15px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+            min-width: 1400px;
+        }
+
+        th,
+        td {
+            border: 1px solid #333;
+            /* خط فاصل داكن */
+            padding: 10px 5px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #007bff;
+            /* أزرق مشرق لرؤوس الجداول */
+            color: #fff;
+            font-weight: 600;
+            border-color: #007bff;
+        }
+
+        tbody tr:hover {
+            background-color: #2a2a2a;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #1e1e1e;
+            /* صفوف متناوبة داكنة */
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #141414;
+        }
+
+        /* تنسيق الأرقام في جداول الحركة */
+        .count-in {
+            color: #28a745;
+            /* أخضر */
+            font-weight: bold;
+        }
+
+        .count-out {
+            color: #dc3545;
+            /* أحمر */
+            font-weight: bold;
+        }
+
+        .count-balance {
+            color: #00c0ff;
+            /* أزرق كهربائي */
+            font-weight: bold;
+        }
+
+        .count-location {
+            background: #333;
+            color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .low {
+            background-color: #551e22 !important;
+            /* خلفية حمراء داكنة جداً */
+            color: #ff9999;
+            font-weight: bold;
+        }
+
+        .editing-row td {
+            background-color: #38381a !important;
+            /* لون تعديل داكن */
+        }
+
+        .editing-row button {
+            background: #28a745 !important;
+        }
+
+        /* --- تنسيق سجلات التقارير (Accordion Style) --- */
+        .log-accordion {
+            margin-top: 20px;
+        }
+
+        .accordion-item {
+            border: 1px solid #333;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .accordion-header {
+            background-color: #333;
+            color: white;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+
+        .accordion-header:hover {
+            background-color: #444;
+            color: #00c0ff;
+        }
+
+        .category-box .accordion-header {
+            background: #007bff;
+            /* أزرق مشرق لعنوان الشركة */
+        }
+
+        .category-box .accordion-header:hover {
+            background: #0056b3;
+        }
+
+        .accordion-content {
+            padding: 0 15px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: #1e1e1e;
+        }
+
+        .accordion-content.active {
+            max-height: 2000px;
+            padding: 15px;
+        }
+
+        .log-in {
+            background: #1b3821 !important;
+            /* أخضر داكن */
+            color: #90ee90;
+        }
+
+        .log-out {
+            background: #381b1e !important;
+            /* أحمر داكن */
+            color: #ff9999;
+        }
+
+        /* تنسيق إدارة الأصناف */
+        .management-card h4 {
+            color: #00c0ff;
+        }
+
+        .management-section {
+            border: 1px dashed #444;
+            background: #141414;
+        }
+
+        .list-item {
+            background: #333;
+            color: #f0f0f0;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        /* تنسيق الأيقونات في العناوين */
+        h2 i,
+        h3 i {
+            color: #00c0ff;
+            margin-left: 10px;
+        }
+
+        /* نص الرصيد المتاح للصرف/التحويل */
+        .movement-box p {
+            color: #b0b0b0;
+        }
+
+        #outgoCurrentBalance {
+            color: #dc3545;
+            /* أحمر للصرف */
+        }
+
+        #transferCurrentBalance {
+            color: #00c0ff;
+            /* أزرق للتحويل */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="top-nav">
+        <div style="font-size: 1.5em; font-weight: 700;"><i class="fas fa-cubes"></i> الصردي جروب</div>
+        <div>
+            <span class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard')"><i
+                    class="fas fa-tachometer-alt"></i> لوحة القيادة</span>
+            <span class="nav-item" id="nav-inputSection" onclick="switchView('inputSection')"><i
+                    class="fas fa-truck-loading"></i> الوارد والصادر</span>
+            <span class="nav-item" id="nav-incomesView" onclick="switchView('incomesView')"><i
+                    class="fas fa-box-open"></i> متابعة الواردات</span>
+            <span class="nav-item" id="nav-outgosView" onclick="switchView('outgosView')"><i
+                    class="fas fa-truck-moving"></i> متابعة الصادرات</span>
+            <span class="nav-item" id="nav-logsReportSection" onclick="switchView('logsReportSection')"><i
+                    class="fas fa-chart-line"></i> السجلات والتقارير</span>
+            <span class="nav-item" id="nav-managementSection" onclick="switchView('managementSection')"><i
+                    class="fas fa-cogs"></i> إدارة الأصناف والمخازن</span>
+        </div>
+    </div>
+
+    <div id="main-content">
+
+        <div class="page-view active" id="dashboard">
+            <h2><i class="fas fa-tachometer-alt"></i>لوحة القيادة </h2>
+
+            <div id="dashboard-summary">
+                <div class="summary-card" style="border-left: 5px solid #28a745;">
+                    <h4><i class="fas fa-boxes"></i> إجمالي الرصيد الكلي</h4>
+                    <p id="totalQuantity">0</p>
+                </div>
+                <div class="summary-card" style="border-left: 5px solid #007bff;">
+                    <h4><i class="fas fa-sitemap"></i> إجمالي الأصناف المختلفة</h4>
+                    <p id="totalItems">0</p>
+                </div>
+                <div class="summary-card" style="border-left: 5px solid #dc3545;">
+                    <h4><i class="fas fa-exclamation-triangle"></i> عدد الأصناف الناقصة</h4>
+                    <p id="lowStockCount">0</p>
+                </div>
+            </div>
+
+            <h3 style="color:#dc3545; border-color:rgba(220, 53, 69, 0.3);">📉 الأصناف الأكثر نقصاً (تنبيه)</h3>
+            <div id="lowStockDiv" style="margin-bottom: 30px;"></div>
+
+        </div>
+
+        <div class="page-view" id="inputSection">
+            <h2><i class="fas fa-truck-loading"></i> تسجيل الوارد إلى المخزن والموقع</h2>
+            <div id="input-card">
+                <select id="productType" onchange="updateDependentLists()">
+                    <option value="">1. النوع الرئيسي *</option>
+                </select>
+
+                <select id="productModelSelect" required disabled>
+                    <option value="">2. الموديل *</option>
+                </select>
+
+                <select id="productSubType" onchange="handleCustomSubType()" required disabled>
+                    <option value="">3. نوع الصنف / القدرة *</option>
+                </select>
+
+                <input id="customTitle" type="text" placeholder="أدخل نوع صنف مخصص" style="display:none;">
+
+                <input id="count" type="number" placeholder="4. الكمية (بالعدد) *" value="1" min="1">
+
+                <select id="brand" required disabled>
+                    <option value="">5. اختر الشركة *</option>
+                </select>
+
+                <select id="locationSelect" required>
+                    <option value="">6. اختر موقع التخزين *</option>
+                </select>
+
+                <select id="receiverSelect" required>
+                    <option value="">7. اختر المستلم / مسؤول الحركة *</option>
+                </select>
+
+                <button id="addBtn" class="action-button">✅ وارد </button>
+                <button id="outgoingBtn" class="action-button">📥 وارد من الشركة </button>
+            </div>
+
+            <h2 style="margin-top: 40px;"><i class="fas fa-outdent"></i> تسجيل الصادر والتحويل (حركة داخلية وخارجية)
+            </h2>
+
+            <div id="outgoBox" class="movement-box">
+                <h3>صرف الكميات من المخزون 📤</h3>
+                <div id="outgo-controls">
+                    <select id="outgoProductSelect" onchange="updateOutgoLocationAndBalance()">
+                        <option value="">1. اختر المنتج للصرف *</option>
+                    </select>
+
+                    <select id="outgoLocationSelect" onchange="updateOutgoBalance()">
+                        <option value="">2. اختر موقع الصرف *</option>
+                    </select>
+
+                    <select id="outgoSellerSelect" required>
+                        <option value="">3. المسؤول عن الصرف *</option>
+                    </select>
+
+                    <input id="outgoCount" type="number" placeholder="4. الكمية المصروفة" value="1" min="1" max="0">
+                    <button id="outgoSubmitBtn" class="action-button" disabled>صرف 📤</button>
+                </div>
+                <p style="margin-top: 10px; font-weight: bold;">الرصيد المتاح للصرف من الموقع المختار: <span
+                        id="outgoCurrentBalance">0</span> قطعة</p>
+            </div>
+
+            <div id="transferBox" class="movement-box">
+                <h3>تحويل المخزون بين المواقع (المخزن 🔄 المعرض) 🔃</h3>
+                <div id="transfer-controls">
+                    <select id="transferProductSelect" onchange="updateTransferSourceLocationAndBalance()">
+                        <option value="">1. اختر المنتج للتحويل *</option>
+                    </select>
+
+                    <select id="transferSourceLocationSelect" onchange="updateTransferBalance()">
+                        <option value="">2. موقع المصدر (الصرف منه) *</option>
+                    </select>
+
+                    <select id="transferDestinationLocationSelect" onchange="updateTransferBalance()">
+                        <option value="">3. موقع الوجهة (الوارد إليه) *</option>
+                    </select>
+
+                    <input id="transferCount" type="number" placeholder="4. الكمية المراد تحويلها" value="1" min="1"
+                        max="0">
+                    <button id="transferSubmitBtn" class="action-button" disabled>تحويل 🔃</button>
+                </div>
+                <p style="margin-top: 10px; font-weight: bold;">الرصيد المتاح للتحويل من الموقع المصدر: <span
+                        id="transferCurrentBalance">0</span> قطعة</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 10px;">
+                <button onclick="switchView('managementSection')" style="background: #444;">➕ إدارة الأصناف
+                    والمخازن</button>
+            </div>
+        </div>
+
+        <div class="page-view" id="incomesView">
+            <h2><i class="fas fa-box-open"></i> متابعة دفعات الواردات (المخزون الحالي)</h2>
+            <div style="margin: 20px 0; text-align: center;">
+                <input id="searchBox" type="text" placeholder="🔍 ابحث عن منتج أو موديل أو نوع صنف أو موقع">
+                <button id="searchBtn" onclick="performSearch()">بحث 🔎</button>
+                <button id="resetBtn" style="display:none; background: #444;" onclick="resetSearch()">إلغاء البحث
+                    ❌</button>
+            </div>
+            <div id="categories"></div>
+        </div>
+
+        <div class="page-view" id="outgosView">
+            <h2><i class="fas fa-truck-moving"></i> متابعة الصادرات (الصرف للعملاء)</h2>
+            <div style="text-align: center; margin-bottom: 15px;">
+                <select id="outgoCompanyFilter" onchange="renderOutgos()">
+                    <option value="">تصفية حسب الشركة</option>
+                </select>
+
+                <select id="outgoMainTypeFilter" onchange="renderOutgos()">
+                    <option value="">تصفية حسب النوع الرئيسي</option>
+                </select>
+
+                <select id="outgoTimeFilter" onchange="renderOutgos()">
+                    <option value="all">كل الأوقات</option>
+                    <option value="month">هذا الشهر</option>
+                    <option value="year">هذه السنة</option>
+                </select>
+            </div>
+
+            <div id="outgosDiv">
+            </div>
+        </div>
+
+
+        <div class="page-view" id="logsReportSection">
+            <h2><i class="fas fa-chart-line"></i> سجلات حركة المنتجات والتقارير</h2>
+
+            <h3 style="text-align: center;">📜 سجلات حركة المخزون</h3>
+            <div style="text-align: center; margin-bottom: 15px;">
+                <select id="inventoryCompany" onchange="showInventory()">
+                    <option value="">تصفية حسب الشركة</option>
+                </select>
+
+                <select id="inventoryMainType" onchange="showInventory()">
+                    <option value="">تصفية حسب النوع الرئيسي</option>
+                </select>
+
+                <select id="timeFilter" onchange="showInventory()">
+                    <option value="all">كل الأوقات</option>
+                    <option value="month">هذا الشهر</option>
+                    <option value="year">هذه السنة</option>
+                </select>
+
+                <select id="movementTypeFilter" onchange="showInventory()">
+                    <option value="all">كل الحركات</option>
+                    <option value="وارد">الوارد (بما فيه المرتجع)</option>
+                    <option value="خارج">الصادر</option>
+                    <option value="تحويل">التحويل بين المواقع</option>
+                </select>
+            </div>
+
+            <div id="inventoryDiv"></div>
+
+            <button onclick="generateInventoryReport(true)" style="background:#007bff; margin-top: 20px; width: 100%;">
+                📈 إنشاء وطباعة تقرير الجرد الإجمالي 🖨️
+            </button>
+
+            <button id="exportDataBtn" onclick="exportAllData()" style=" margin-top: 10px; width: 49%; float: right;">
+                ⬇️ تصدير البيانات بالكامل (JSON) - حماية من الضياع 💾
+            </button>
+
+            <label for="importFile" class="nav-item" id="importDataBtn"
+                style=" margin-top: 10px; width: 49%; float: left; text-align: center;">
+                ⬆️ استيراد البيانات (JSON) - استرجاع النسخ الاحتياطي 📤
+            </label>
+            <input type="file" id="importFile" accept="application/json" style="display:none;"
+                onchange="importAllData(event)">
+        </div>
+
+        <div class="page-view" id="managementSection">
+            <h2><i class="fas fa-cogs"></i> إدارة الأصناف والبيانات الأساسية</h2>
+
+            <div class="management-card">
+                <h3>إدارة المواقع/المخازن (Location Management)</h3>
+                <div class="location-management">
+                    <input type="text" id="newLocationInput" placeholder="اسم الموقع الجديد (مثل: مخزن 1، رف A)"
+                        style="width: 70%;">
+                    <button onclick="addGenericItem('locations')">➕ إضافة موقع</button>
+                    <ul id="locationsList" style="list-style-type: none; padding: 0;">
+                    </ul>
+                </div>
+            </div>
+
+            <div class="management-card">
+                <h3>إدارة الأنواع الرئيسية والمواصفات المرتبطة بها</h3>
+                <input type="text" id="newMainType" placeholder="اسم النوع الرئيسي الجديد (مثل: كابلات)"
+                    style="width: 70%;">
+                <button onclick="addMainType()">➕ إضافة نوع رئيسي</button>
+                <div id="productTypesManagement" style="margin-top: 20px;">
+                </div>
+            </div>
+
+            <div class="management-card">
+                <h3>إدارة المستلمين/مسؤولي الصرف (غير مرتبطة بالنوع)</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-around;">
+                    <div style="min-width: 200px;">
+                        <h4>إدارة المستلمين (وارد من مورد)</h4>
+                        <input type="text" id="newReceiverInput" placeholder="مستلم جديد" style="width: 150px;">
+                        <button onclick="addGenericItem('receivers')">إضافة</button>
+                        <ul id="receiversList" style="list-style-type: none; padding: 0;"></ul>
+                    </div>
+                    <div style="min-width: 200px;">
+                        <h4>إدارة مسؤولي الصرف (صادر للعميل)</h4>
+                        <input type="text" id="newSellerInput" placeholder="مسؤول صرف جديد" style="width: 150px;">
+                        <button onclick="addGenericItem('sellers')">إضافة</button>
+                        <ul id="sellersList" style="list-style-type: none; padding: 0;"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <div id="detailed-report-modal" style="
+        display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; 
+        overflow: auto; background-color: rgba(0,0,0,0.8); justify-content: center; align-items: center;
+    ">
+        <div id="detailed-report-content" style="
+            background-color: #1e1e1e; margin: 5% auto; padding: 20px; border: 1px solid #333; 
+            width: 90%; max-width: 1000px; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 192, 255, 0.2);
+        ">
+            <button onclick="closeDetailedReportModal()" style="float: left; background: #dc3545;">❌ إغلاق</button>
+            <h4 id="detailed-report-title" style="text-align: center; margin-top: 0; color:#00c0ff;"></h4>
+            <div id="detailed-report-table-container"></div>
+            <button onclick="printDetailedReport()" style="background:#007bff; margin-top: 20px; width: 100%;">🖨️ طباعة
+                هذا التقرير التفصيلي</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 1. تعريف العناصر الرئيسية (تمت إضافة العناصر الجديدة هنا) ---
+                const productType = document.getElementById("productType");
+        const productModelSelect = document.getElementById("productModelSelect");
+        const productSubType = document.getElementById("productSubType");
+        const customTitle = document.getElementById("customTitle");
+        const count = document.getElementById("count");
+        const brand = document.getElementById("brand");
+        const locationSelect = document.getElementById("locationSelect");
+        const addBtn = document.getElementById("addBtn");
+        const outgoingBtn = document.getElementById("outgoingBtn");
+        const categoriesDiv = document.getElementById("categories");
+        const inventoryCompany = document.getElementById("inventoryCompany");
+        const inventoryMainType = document.getElementById("inventoryMainType");
+        const inventoryDiv = document.getElementById("inventoryDiv");
+        const lowStockDiv = document.getElementById("lowStockDiv");
+        const timeFilter = document.getElementById("timeFilter");
+        const receiverSelect = document.getElementById("receiverSelect");
+        const searchBox = document.getElementById("searchBox");
+        const movementTypeFilter = document.getElementById("movementTypeFilter");
+        const outgosDiv = document.getElementById("outgosDiv");
+        const outgoCompanyFilter = document.getElementById("outgoCompanyFilter");
+        const outgoMainTypeFilter = document.getElementById("outgoMainTypeFilter");
+        const outgoTimeFilter = document.getElementById("outgoTimeFilter");
+
+        // عناصر صندوق الصرف (Outgo Box)
+        const outgoProductSelect = document.getElementById("outgoProductSelect");
+        const outgoLocationSelect = document.getElementById("outgoLocationSelect");
+        const outgoSellerSelect = document.getElementById("outgoSellerSelect");
+        const outgoCount = document.getElementById("outgoCount");
+        const outgoSubmitBtn = document.getElementById("outgoSubmitBtn");
+        const outgoCurrentBalance = document.getElementById("outgoCurrentBalance");
+
+        // عناصر صندوق التحويل (Transfer Box)
+        const transferProductSelect = document.getElementById("transferProductSelect");
+        const transferSourceLocationSelect = document.getElementById("transferSourceLocationSelect");
+        const transferDestinationLocationSelect = document.getElementById("transferDestinationLocationSelect");
+        const transferCount = document.getElementById("transferCount");
+        const transferSubmitBtn = document.getElementById("transferSubmitBtn");
+        const transferCurrentBalance = document.getElementById("transferCurrentBalance");
+
+
+        const totalQuantityEl = document.getElementById("totalQuantity");
+        const totalItemsEl = document.getElementById("totalItems");
+        const lowStockCountEl = document.getElementById("lowStockCount");
+
+        let currentlyEditingIndex = null;
+        let isEditingManagement = false;
+
+        // --- 2. الثوابت والمتغيرات ---
+        const LOW_STOCK_THRESHOLD = 10;
+        let searchTerm = "";
+
+        // مفاتيح التخزين المحدثة (الإصدار الثالث والعشرون - Dark Corporate)
+        const STORAGE_KEY_PRODUCTS = "products_Sardi_v23_dark";
+        const STORAGE_KEY_LOGS = "logs_Sardi_v23_dark";
+        const STORAGE_KEY_SELLERS = "sellers_Sardi_v23_dark";
+        const STORAGE_KEY_RECEIVERS = "receivers_Sardi_v23_dark";
+        const STORAGE_KEY_CATEGORIES = "categories_Sardi_v23_dark";
+        const STORAGE_KEY_LOCATIONS = "locations_Sardi_v23_dark";
+
+        // كل دفعة واردة الآن هي منتج مستقل
+        let products = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODUCTS)) || [];
+        let logs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || [];
+        // تم الحفاظ على البيانات الافتراضية للسهولة إذا لم يتم العثور على بيانات سابقة
+        let sellers = JSON.parse(localStorage.getItem(STORAGE_KEY_SELLERS)) || ["عبده الصياد", "محمد"];
+        let receivers = JSON.parse(localStorage.getItem(STORAGE_KEY_RECEIVERS)) || ["محمود ساجد", "اسلام", "سلطان"];
+        let locations = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCATIONS)) || ["المخزن الرئيسي", "المعرض"];
+
+        let PRODUCT_CATEGORIES = JSON.parse(localStorage.getItem(STORAGE_KEY_CATEGORIES)) || {
+            'فلوماك': {
+                subTypes: ['فلوماك 1.5', 'فلوماك 2.2', 'ضغط عالي', 'مخصص'],
+                models: ['A001', 'A002', 'A003'],
+                brands: ['بدرولو', 'APT', 'كالبيدا']
+            },
+            'ماتور': {
+                subTypes: ['1/2 حصان', '1 حصان', '2 حصان', 'مخصص'],
+                models: ['B101', 'B102', 'B103'],
+                brands: ['APT', 'رايلك']
+            },
+            'غاطس': {
+                subTypes: ['غاطس 1/2', 'غاطس 1 حصان', 'مخصص'],
+                models: ['G901', 'G902', 'G903'],
+                brands: ['بدرولو', 'كالبيدا']
+            }
+        };
+
+        // قائمة إجمالية للشركات والأنواع الرئيسية لأغراض التقرير والبحث
+        let allBrands = Array.from(new Set(Object.values(PRODUCT_CATEGORIES).flatMap(cat => cat.brands)));
+        let allMainTypes = Object.keys(PRODUCT_CATEGORIES);
+
+        // ربط أزرار الحركة بوظائفها
+        addBtn.onclick = () => handleProductMovement('وارد');
+        outgoingBtn.onclick = () => handleProductMovement('وارد (مرتجع/هالك من الشركة)');
+        outgoSubmitBtn.onclick = handleOutgoSubmission;
+        transferSubmitBtn.onclick = handleTransferSubmission;
+
+
+        // --- 3. وظائف التحكم في الواجهة (التبديل بين الصفحات) ---
+
+        function switchView(viewId) {
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            document.getElementById(viewId).classList.add('active');
+            document.getElementById(`nav-${viewId}`).classList.add('active');
+
+            if (viewId === 'dashboard') {
+                updateDashboardSummary();
+            }
+            if (viewId === 'incomesView') {
+                render(); // عرض الواردات الحالية
+            }
+            if (viewId === 'outgosView') {
+                updateOutgoFilterLists(); // تحديث فلاتر الصادرات
+                renderOutgos(); // عرض الصادرات
+            }
+            if (viewId === 'managementSection') {
+                renderManagementSections();
+            }
+            if (viewId === 'logsReportSection') {
+                updateFilterLists();
+                showInventory();
+            }
+            if (viewId === 'inputSection') {
+                updateMainTypeList();
+                updateLocationList();
+                updateReceiverList();
+                updateOutgoProductList();
+                updateTransferProductList(); // تحديث قائمة منتجات التحويل
+                updateDependentLists();
+            }
+        }
+
+        // --- 4. وظائف البيانات (حفظ، تحديث القوائم) ---
+
+        function saveAll() {
+            localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+            localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+            localStorage.setItem(STORAGE_KEY_SELLERS, JSON.stringify(sellers));
+            localStorage.setItem(STORAGE_KEY_RECEIVERS, JSON.stringify(receivers));
+            localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(PRODUCT_CATEGORIES));
+            localStorage.setItem(STORAGE_KEY_LOCATIONS, JSON.stringify(locations));
+
+            // تحديث قائمة الشركات والأنواع الإجمالية
+            allBrands = Array.from(new Set(Object.values(PRODUCT_CATEGORIES).flatMap(cat => cat.brands)));
+            allMainTypes = Object.keys(PRODUCT_CATEGORIES);
+        }
+
+        function updateReceiverList() {
+            receiverSelect.innerHTML = '<option value="">7. اختر المستلم / مسؤول الحركة *</option>';
+            const combinedList = Array.from(new Set([...receivers, ...sellers]));
+            combinedList.sort((a, b) => a.localeCompare(b)).forEach(r => {
+                receiverSelect.innerHTML += `<option value="${r}">${r}</option>`;
+            });
+
+            outgoSellerSelect.innerHTML = '<option value="">3. المسؤول عن الصرف *</option>';
+            sellers.sort((a, b) => a.localeCompare(b)).forEach(s => {
+                outgoSellerSelect.innerHTML += `<option value="${s}">${s}</option>`;
+            });
+        }
+
+        function updateLocationList() {
+            locationSelect.innerHTML = '<option value="">6. اختر موقع التخزين *</option>';
+            locations.sort((a, b) => a.localeCompare(b)).forEach(loc => {
+                locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+
+            // تحديث قوائم المواقع في الصرف والتحويل
+            outgoLocationSelect.innerHTML = '<option value="">2. اختر موقع الصرف *</option>';
+            transferSourceLocationSelect.innerHTML = '<option value="">2. موقع المصدر (الصرف منه) *</option>';
+            transferDestinationLocationSelect.innerHTML = '<option value="">3. موقع الوجهة (الوارد إليه) *</option>';
+
+            // ملء المواقع في قائمة الصرف (الموقع الوجهة) بالكامل
+            locations.sort((a, b) => a.localeCompare(b)).forEach(loc => {
+                transferDestinationLocationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+        }
+
+        function updateMainTypeList() {
+            productType.innerHTML = '<option value="">1. النوع الرئيسي *</option>';
+            Object.keys(PRODUCT_CATEGORIES).sort((a, b) => a.localeCompare(b)).forEach(type => {
+                productType.innerHTML += `<option value="${type}">${type}</option>`;
+            });
+        }
+
+        function updateDependentLists() {
+            const selectedType = productType.value;
+            const typeData = PRODUCT_CATEGORIES[selectedType];
+
+            // 1. تحديث قائمة الموديلات
+            productModelSelect.innerHTML = '<option value="">2. الموديل *</option>';
+            productModelSelect.disabled = true;
+            if (typeData && typeData.models) {
+                typeData.models.sort((a, b) => a.localeCompare(b)).forEach(m => {
+                    productModelSelect.innerHTML += `<option value="${m}">${m}</option>`;
+                });
+                productModelSelect.disabled = false;
+            }
+
+            // 2. تحديث قائمة الأنواع الفرعية
+            productSubType.innerHTML = '<option value="">3. نوع الصنف / القدرة *</option>';
+            productSubType.disabled = true;
+            customTitle.style.display = 'none';
+            customTitle.value = '';
+            if (typeData && typeData.subTypes) {
+                typeData.subTypes.sort((a, b) => a.localeCompare(b)).forEach(subType => {
+                    productSubType.innerHTML += `<option value="${subType}">${subType}</option>`;
+                });
+                productSubType.disabled = false;
+            }
+
+            // 3. تحديث قائمة الشركات
+            brand.innerHTML = '<option value="">5. اختر الشركة *</option>';
+            brand.disabled = true;
+            if (typeData && typeData.brands) {
+                typeData.brands.sort((a, b) => a.localeCompare(b)).forEach(b => {
+                    brand.innerHTML += `<option value="${b}">${b}</option>`;
+                });
+                brand.disabled = false;
+            }
+
+            updateFilterLists(); // تحديث قوائم التصفية العامة
+        }
+
+        function updateFilterLists() {
+            // تحديث قائمة الشركات في التقارير
+            inventoryCompany.innerHTML = '<option value="">تصفية حسب الشركة</option>';
+            outgoCompanyFilter.innerHTML = '<option value="">تصفية حسب الشركة</option>';
+            allBrands.sort((a, b) => a.localeCompare(b)).forEach(b => {
+                inventoryCompany.innerHTML += `<option value="${b}">${b}</option>`;
+                outgoCompanyFilter.innerHTML += `<option value="${b}">${b}</option>`;
+            });
+
+            // تحديث قائمة الأنواع الرئيسية في التقارير
+            inventoryMainType.innerHTML = '<option value="">تصفية حسب النوع الرئيسي</option>';
+            outgoMainTypeFilter.innerHTML = '<option value="">تصفية حسب النوع الرئيسي</option>';
+            allMainTypes.sort((a, b) => a.localeCompare(b)).forEach(t => {
+                inventoryMainType.innerHTML += `<option value="${t}">${t}</option>`;
+                outgoMainTypeFilter.innerHTML += `<option value="${t}">${t}</option>`;
+            });
+        }
+
+        function updateOutgoFilterLists() {
+            // يتم استدعاؤها للتأكد من تحديث الفلاتر الخاصة بالصادر عند الدخول للصفحة
+            updateFilterLists();
+            outgoTimeFilter.value = 'all';
+        }
+
+        // --- 5. وظائف صندوق الصرف المنفصل (Outgo Box) ---
+
+        function updateOutgoProductList() {
+            outgoProductSelect.innerHTML = '<option value="">1. اختر المنتج للصرف *</option>';
+            outgoLocationSelect.innerHTML = '<option value="">2. اختر موقع الصرف *</option>';
+            outgoCount.max = 0;
+            outgoCount.value = 1;
+            outgoCurrentBalance.innerText = 0;
+            outgoSubmitBtn.disabled = true;
+
+            const uniqueProducts = {};
+            products.filter(p => p.count > 0).forEach(p => {
+                const key = `${p.brand}|${p.type}|${p.model}|${p.subType}`;
+                if (!uniqueProducts[key]) {
+                    uniqueProducts[key] = { ...p, totalCount: 0 };
+                }
+                uniqueProducts[key].totalCount += p.count;
+            });
+
+            Object.keys(uniqueProducts).sort().forEach(key => {
+                const p = uniqueProducts[key];
+                outgoProductSelect.innerHTML += `<option value="${key}">${p.brand} | ${p.type} | ${p.model} | ${p.subType}</option>`;
+            });
+        }
+
+        function updateOutgoLocationAndBalance() {
+            const selectedKey = outgoProductSelect.value;
+            outgoLocationSelect.innerHTML = '<option value="">2. اختر موقع الصرف *</option>';
+            outgoCount.max = 0;
+            outgoCount.value = 1;
+            outgoCurrentBalance.innerText = 0;
+            outgoSubmitBtn.disabled = true;
+
+            if (!selectedKey) return;
+
+            const [brand, type, model, subType] = selectedKey.split('|');
+
+            const locationBalances = {};
+            products.filter(p => p.count > 0 && p.brand === brand && p.type === type && p.model === model && p.subType === subType)
+                .forEach(p => {
+                    if (!locationBalances[p.location]) {
+                        locationBalances[p.location] = 0;
+                    }
+                    locationBalances[p.location] += p.count;
+                });
+
+            Object.keys(locationBalances).sort().forEach(loc => {
+                outgoLocationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+        }
+
+        function updateOutgoBalance() {
+            const selectedLocation = outgoLocationSelect.value;
+            const selectedKey = outgoProductSelect.value;
+            outgoCount.max = 0;
+            outgoCount.value = 1;
+            outgoCurrentBalance.innerText = 0;
+            outgoSubmitBtn.disabled = true;
+
+            if (!selectedLocation || !selectedKey) return;
+
+            const [brand, type, model, subType] = selectedKey.split('|');
+
+            const currentBalance = products.filter(p =>
+                p.count > 0 &&
+                p.brand === brand &&
+                p.type === type &&
+                p.model === model &&
+                p.subType === subType &&
+                p.location === selectedLocation
+            ).reduce((sum, p) => sum + p.count, 0);
+
+            outgoCurrentBalance.innerText = currentBalance;
+            outgoCount.max = currentBalance;
+            outgoCount.value = (currentBalance > 0 ? 1 : 0);
+
+            if (currentBalance > 0 && outgoSellerSelect.value) {
+                outgoSubmitBtn.disabled = false;
+            } else {
+                outgoSubmitBtn.disabled = true;
+            }
+        }
+
+        outgoSellerSelect.onchange = updateOutgoBalance;
+
+        function handleOutgoSubmission() {
+            const selectedKey = outgoProductSelect.value;
+            const selectedLocation = outgoLocationSelect.value;
+            const seller = outgoSellerSelect.value;
+            const num = parseInt(outgoCount.value) || 0;
+            const maxBalance = parseInt(outgoCurrentBalance.innerText) || 0;
+
+            if (!selectedKey || !selectedLocation || !seller || num <= 0) {
+                alert("⚠️ يرجى اختيار المنتج والموقع والمسؤول وإدخال كمية صحيحة.");
+                return;
+            }
+            if (num > maxBalance) {
+                alert(`❗ الكمية المطلوبة (${num}) أكبر من الرصيد المتاح للصرف من هذا الموقع (${maxBalance}).`);
+                return;
+            }
+
+            const [brand, type, model, subType] = selectedKey.split('|');
+
+            logs.push({
+                type: 'خارج',
+                brand: brand,
+                itemType: type,
+                model: model,
+                subType: subType,
+                location: selectedLocation,
+                count: num,
+                date: new Date().toISOString(),
+                seller: seller,
+                isSystemLog: false // سجل عادي للمستخدم
+            });
+
+            let remainingToSubtract = num;
+
+            products.filter(p =>
+                p.count > 0 &&
+                p.brand === brand &&
+                p.type === type &&
+                p.model === model &&
+                p.subType === subType &&
+                p.location === selectedLocation
+            ).sort((a, b) => new Date(a.date) - new Date(b.date))
+                .forEach(p => {
+                    if (remainingToSubtract > 0) {
+                        const subtractAmount = Math.min(p.count, remainingToSubtract);
+                        p.count -= subtractAmount;
+                        remainingToSubtract -= subtractAmount;
+                    }
+                });
+
+            outgoProductSelect.value = "";
+            outgoLocationSelect.value = "";
+            outgoSellerSelect.value = "";
+
+            saveAll();
+            updateOutgoProductList();
+            updateTransferProductList();
+            updateDashboardSummary();
+            render();
+            alert(`✅ تم صرف ${num} قطعة من ${type} - ${model} - ${subType} من ${selectedLocation} بنجاح!`);
+        }
+
+        // --- 6. وظائف صندوق تحويل المخزون (Transfer Box) ---
+
+        function updateTransferProductList() {
+            transferProductSelect.innerHTML = '<option value="">1. اختر المنتج للتحويل *</option>';
+            transferSourceLocationSelect.innerHTML = '<option value="">2. موقع المصدر (الصرف منه) *</option>';
+            transferCount.max = 0;
+            transferCount.value = 1;
+            transferCurrentBalance.innerText = 0;
+            transferSubmitBtn.disabled = true;
+
+            const uniqueProducts = {};
+            products.filter(p => p.count > 0).forEach(p => {
+                const key = `${p.brand}|${p.type}|${p.model}|${p.subType}`;
+                if (!uniqueProducts[key]) {
+                    uniqueProducts[key] = { ...p, totalCount: 0 };
+                }
+                uniqueProducts[key].totalCount += p.count;
+            });
+
+            Object.keys(uniqueProducts).sort().forEach(key => {
+                const p = uniqueProducts[key];
+                transferProductSelect.innerHTML += `<option value="${key}">${p.brand} | ${p.type} | ${p.model} | ${p.subType}</option>`;
+            });
+        }
+
+        function updateTransferSourceLocationAndBalance() {
+            const selectedKey = transferProductSelect.value;
+            transferSourceLocationSelect.innerHTML = '<option value="">2. موقع المصدر (الصرف منه) *</option>';
+            transferCount.max = 0;
+            transferCount.value = 1;
+            transferCurrentBalance.innerText = 0;
+            transferSubmitBtn.disabled = true;
+
+            if (!selectedKey) return;
+
+            const [brand, type, model, subType] = selectedKey.split('|');
+
+            const locationBalances = {};
+            products.filter(p => p.count > 0 && p.brand === brand && p.type === type && p.model === model && p.subType === subType)
+                .forEach(p => {
+                    if (!locationBalances[p.location]) {
+                        locationBalances[p.location] = 0;
+                    }
+                    locationBalances[p.location] += p.count;
+                });
+
+            Object.keys(locationBalances).sort().forEach(loc => {
+                transferSourceLocationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+            });
+
+            updateTransferBalance();
+        }
+
+        function updateTransferBalance() {
+            const selectedSourceLocation = transferSourceLocationSelect.value;
+            const selectedDestinationLocation = transferDestinationLocationSelect.value;
+            const selectedKey = transferProductSelect.value;
+
+            transferCount.max = 0;
+            transferCount.value = 1;
+            transferCurrentBalance.innerText = 0;
+            transferSubmitBtn.disabled = true;
+
+            if (!selectedSourceLocation || !selectedKey) return;
+
+            const [brand, type, model, subType] = selectedKey.split('|');
+
+            const currentBalance = products.filter(p =>
+                p.count > 0 &&
+                p.brand === brand &&
+                p.type === type &&
+                p.model === model &&
+                p.subType === subType &&
+                p.location === selectedSourceLocation
+            ).reduce((sum, p) => sum + p.count, 0);
+
+            transferCurrentBalance.innerText = currentBalance;
+            transferCount.max = currentBalance;
+            transferCount.value = (currentBalance > 0 ? 1 : 0);
+
+            const isValidTransfer = currentBalance > 0 && selectedSourceLocation && selectedDestinationLocation && selectedSourceLocation !== selectedDestinationLocation;
+
+            transferSubmitBtn.disabled = !isValidTransfer;
+
+            if (selectedSourceLocation === selectedDestinationLocation && selectedSourceLocation && selectedDestinationLocation) {
+                transferSubmitBtn.disabled = true;
+            }
+        }
+
+        transferProductSelect.onchange = updateTransferSourceLocationAndBalance;
+        transferSourceLocationSelect.onchange = updateTransferBalance;
+        transferDestinationLocationSelect.onchange = updateTransferBalance;
+
+        function handleTransferSubmission() {
+            const selectedKey = transferProductSelect.value;
+            const sourceLocation = transferSourceLocationSelect.value;
+            const destinationLocation = transferDestinationLocationSelect.value;
+            const num = parseInt(transferCount.value) || 0;
+            const maxBalance = parseInt(transferCurrentBalance.innerText) || 0;
+
+            if (!selectedKey || !sourceLocation || !destinationLocation || num <= 0) {
+                alert("⚠️ يرجى اختيار المنتج والمواقع وإدخال كمية صحيحة.");
+                return;
+            }
+            if (sourceLocation === destinationLocation) {
+                alert("⚠️ يجب أن يختلف موقع المصدر عن موقع الوجهة.");
+                return;
+            }
+            if (num > maxBalance) {
+                alert(`❗ الكمية المطلوبة للتحويل (${num}) أكبر من الرصيد المتاح في الموقع المصدر (${maxBalance}).`);
+                return;
+            }
+
+            const [brand, type, model, subType] = selectedKey.split('|');
+
+            logs.push({
+                type: 'تحويل (خارج)',
+                brand: brand,
+                itemType: type,
+                model: model,
+                subType: subType,
+                location: sourceLocation,
+                count: num,
+                date: new Date().toISOString(),
+                note: `نقل إلى الموقع: ${destinationLocation}`,
+                isSystemLog: false
+            });
+
+            let remainingToSubtract = num;
+
+            products.filter(p =>
+                p.count > 0 &&
+                p.brand === brand &&
+                p.type === type &&
+                p.model === model &&
+                p.subType === subType &&
+                p.location === sourceLocation
+            ).sort((a, b) => new Date(a.date) - new Date(b.date))
+                .forEach(p => {
+                    if (remainingToSubtract > 0) {
+                        const subtractAmount = Math.min(p.count, remainingToSubtract);
+                        p.count -= subtractAmount;
+                        remainingToSubtract -= subtractAmount;
+                    }
+                });
+
+            logs.push({
+                type: 'تحويل (وارد)',
+                brand: brand,
+                itemType: type,
+                model: model,
+                subType: subType,
+                location: destinationLocation,
+                count: num,
+                date: new Date().toISOString(),
+                note: `نقل من الموقع: ${sourceLocation}`,
+                isSystemLog: false
+            });
+
+            products.push({
+                type: type,
+                model: model,
+                subType: subType,
+                count: num,
+                brand: brand,
+                location: destinationLocation,
+                date: new Date().toISOString()
+            });
+
+            transferProductSelect.value = "";
+            transferSourceLocationSelect.value = "";
+            transferDestinationLocationSelect.value = "";
+
+            saveAll();
+            updateOutgoProductList();
+            updateTransferProductList();
+            updateDashboardSummary();
+            render();
+            alert(`✅ تم تحويل ${num} قطعة من ${type} - ${model} - ${subType} من **${sourceLocation}** إلى **${destinationLocation}** بنجاح!`);
+        }
+
+        // --- 7. وظائف الإضافة (الوارد/الصادر من الشركة) - المعدلة حسب الطلب ---
+
+        function handleProductMovement(movementType) {
+            const type = productType.value;
+            const model = productModelSelect.value;
+            let subType = productSubType.value;
+            const custom = customTitle.value.trim();
+            const num = parseInt(count.value) || 0;
+            const br = brand.value;
+            const loc = locationSelect.value;
+            const handler = receiverSelect.value;
+
+            if (subType === 'مخصص' && custom) {
+                subType = custom;
+            } else if (custom && productSubType.value !== 'مخصص') {
+                subType = custom;
+            } else if (subType === 'مخصص' && !custom) {
+                alert("⚠️ يرجى إدخال اسم/موديل مخصص لـ 'نوع الصنف'.");
+                return;
+            }
+
+            if (!type || !model || !subType || !br || num <= 0 || !handler || !loc) {
+                alert(`⚠️ يرجى ملء جميع الحقول الإلزامية والتحقق من الكمية ومسؤول الحركة والموقع.`);
+                return;
+            }
+
+            // ** التعديل المطلوب: التحقق مما إذا كان هذا المنتج موجودًا بالفعل في المخزون **
+            const isProductExists = products.some(p =>
+                p.type === type &&
+                p.model === model &&
+                p.subType === subType &&
+                p.brand === br &&
+                p.location === loc
+            );
+
+            // ** تسجيل الحركة فقط إذا لم تكن هذه هي الدفعة الأولى للمنتج في هذا الموقع **
+            // أو إذا كانت الحركة من نوع (مرتجع/هالك) والتي يجب تسجيلها دائمًا
+            const shouldLog = movementType !== 'وارد' || isProductExists;
+
+            if (shouldLog) {
+                logs.push({
+                    type: movementType,
+                    brand: br,
+                    itemType: type,
+                    model: model,
+                    subType: subType,
+                    location: loc,
+                    count: num,
+                    date: new Date().toISOString(),
+                    receiver: (movementType.includes('وارد') ? handler : null),
+                    seller: null,
+                    isSystemLog: false
+                });
+            }
+
+            products.push({
+                type: type,
+                model: model,
+                subType: subType,
+                count: num,
+                brand: br,
+                location: loc,
+                date: new Date().toISOString()
+            });
+
+            productType.value = "";
+            productModelSelect.value = "";
+            productSubType.innerHTML = '<option value="">3. نوع الصنف / القدرة *</option>';
+            productSubType.disabled = true;
+            brand.innerHTML = '<option value="">5. اختر الشركة *</option>';
+            brand.disabled = true;
+            customTitle.value = "";
+            customTitle.style.display = 'none';
+            count.value = "1";
+            receiverSelect.value = "";
+            locationSelect.value = "";
+
+            saveAll();
+            updateDashboardSummary();
+            updateOutgoProductList();
+            updateTransferProductList();
+            
+            if (shouldLog) {
+                alert(`✅ تم تسجيل ${movementType} بنجاح!`);
+            } else {
+                alert(`✅ تم إضافة الدفعة الأولى للمنتج بنجاح (لم يتم تسجيلها في السجلات).`);
+            }
+            switchView('incomesView');
+        }
+
+        // --- 8. وظائف الحساب والعرض (خاصة بالواردات) ---
+
+        function calculateProductMovement() {
+            const today = new Date();
+            const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const startOfYear = new Date(today.getFullYear(), 0, 1);
+
+            const movements = {};
+            const inventory = [];
+
+            products.forEach((p, index) => {
+                if (p.count > 0) {
+                    inventory.push({
+                        ...p,
+                        globalIndex: index,
+                        lastIncomingDate: p.date,
+                        lastIncomingCount: p.count,
+                        totalBalance: p.count
+                    });
+                }
+            });
+
+            // تصفية السجلات: استبعاد سجلات النظام (isSystemLog) من حسابات الحركة الشهرية والسنوية
+            const filteredLogs = logs.filter(l => !l.isSystemLog);
+
+            filteredLogs.forEach(l => {
+                const key = `${l.brand}|${l.itemType}|${l.model}|${l.subType}`;
+                if (!movements[key]) {
+                    movements[key] = { inMonth: 0, outMonth: 0, inYear: 0, outYear: 0 };
+                }
+
+                const movement = movements[key];
+                const logDate = new Date(l.date);
+                const count = l.count;
+
+                const isIncoming = l.type.includes('وارد') && !l.type.includes('تحويل');
+                const isOutgoing = l.type.includes('خارج') && !l.type.includes('تحويل');
+
+                if (logDate >= startOfMonth) {
+                    if (isIncoming) movement.inMonth += count;
+                    if (isOutgoing) movement.outMonth += count;
+                }
+
+                if (logDate >= startOfYear) {
+                    if (isIncoming) movement.inYear += count;
+                    if (isOutgoing) movement.outYear += count;
+                }
+            });
+
+            const inventoryWithMovement = inventory.map(p => {
+                const key = `${p.brand}|${p.type}|${p.model}|${p.subType}`;
+                return {
+                    ...p,
+                    inMonth: movements[key]?.inMonth || 0,
+                    outMonth: movements[key]?.outMonth || 0,
+                    inYear: movements[key]?.inYear || 0,
+                    outYear: movements[key]?.outYear || 0,
+                    balance: p.count,
+                };
+            });
+
+            const totalBalances = {};
+            inventory.forEach(p => {
+                const key = `${p.brand}|${p.type}|${p.model}|${p.subType}`;
+                if (!totalBalances[key]) totalBalances[key] = 0;
+                totalBalances[key] += p.count;
+            });
+
+            return { inventoryWithMovement, totalBalances };
+        }
+
+        function render() {
+            categoriesDiv.innerHTML = "";
+            const lowerCaseSearchTerm = searchTerm.toLowerCase();
+
+            const { inventoryWithMovement, totalBalances } = calculateProductMovement();
+
+            let filtered = inventoryWithMovement.filter(p =>
+                p.type.toLowerCase().includes(lowerCaseSearchTerm) ||
+                p.model.toLowerCase().includes(lowerCaseSearchTerm) ||
+                p.subType.toLowerCase().includes(lowerCaseSearchTerm) ||
+                p.brand.toLowerCase().includes(lowerCaseSearchTerm) ||
+                p.location.toLowerCase().includes(lowerCaseSearchTerm)
+            );
+
+            document.getElementById("resetBtn").style.display = searchTerm.length > 0 ? 'inline-block' : 'none';
+
+            allBrands.forEach(b => {
+                const catProducts = filtered.filter(p => p.brand === b);
+                if (catProducts.length === 0 && searchTerm.length === 0) return;
+
+                categoriesDiv.innerHTML += generateCategoryTable(b, catProducts, totalBalances);
+            });
+
+            saveAll();
+            updateDashboardSummary();
+            updateFilterLists();
+            updateOutgoProductList();
+            updateTransferProductList();
+        }
+
+        function generateCategoryTable(b, catProducts, totalBalances) {
+            let html = `<div class="category-box">
+                <div class="accordion-header" style="background: #007bff; cursor: default;">
+                    <span><i class="fas fa-industry"></i> ${b} - متابعة المخزون (إجمالي الرصيد الكلي: <span style="color:#00c0ff;">${catProducts.reduce((sum, p) => sum + p.balance, 0)}</span>)</span>
+                    <button onclick="showDetailedReport('${b}')" style="background: #1e1e1e; color: #00c0ff; border: 1px solid #00c0ff; padding: 8px 12px; font-size: 14px; margin: 0;">سجل الحركة التفصيلي 🔍</button>
+                </div>
+                <table>
+                <thead>
+                    <tr>
+                        <th style="width: 3%;">#</th>
+                        <th style="width: 12%;">النوع الرئيسي</th> 
+                        <th style="width: 12%;">الموديل / نوع الصنف (القدرة)</th> 
+                        <th style="width: 10%;">الرصيد الكلي للصنف</th>
+                        <th style="width: 8%;">الموقع (مكان التخزين)</th>
+                        <th style="width: 8%;">رصيد حالي للموقع</th>
+                        <th colspan="2" style="width: 16%;">حركة شهرية (وارد/صادر صافي)</th>
+                        <th colspan="2" style="width: 16%;">حركة سنوية (وارد/صادر صافي)</th>
+                        <th style="width: 10%;">تاريخ آخر وارد (دفعة)</th>
+                        <th style="width: 5%;">تعديل</th>
+                        <th style="width: 5%;">حذف</th>
+                    </tr>
+                    <tr style="background:#0056b3; color:white;">
+                        <th colspan="5"></th>
+                        <th></th>
+                        <th>وارد</th>
+                        <th>صادر</th>
+                        <th>وارد</th>
+                        <th>صادر</th>
+                        <th colspan="3"></th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            if (catProducts.length === 0) {
+                html += `<tr><td colspan="13" style="color: #b0b0b0;">${searchTerm.length > 0 ? 'لا توجد نتائج بحث مطابقة في هذه الشركة.' : 'لا توجد منتجات حالية في هذه الشركة.'}</td></tr>`;
+            } else {
+                catProducts.sort((a, b) => a.type.localeCompare(b.type) || a.model.localeCompare(b.model) || a.location.localeCompare(b.location));
+
+                catProducts.forEach((p, i) => {
+                    const globalIndex = p.globalIndex;
+                    const isEditing = currentlyEditingIndex === globalIndex;
+                    const rowClass = `${p.balance > 0 && p.balance <= LOW_STOCK_THRESHOLD ? 'low' : ''} ${isEditing ? 'editing-row' : ''}`;
+                    const productKey = `${p.brand}|${p.type}|${p.model}|${p.subType}`;
+
+                    const totalProductBalance = totalBalances[productKey] || 0;
+
+                    html += `<tr id="row-${globalIndex}" class="${rowClass}">`;
+                    html += `<td>${i + 1}</td>`;
+
+                    if (isEditing) {
+                        html += `
+                        <td>
+                            <select id="edit-type-${globalIndex}" onchange="updateEditDependentLists(${globalIndex})" style="width: 100%;">
+                                ${Object.keys(PRODUCT_CATEGORIES).map(t => `<option value="${t}" ${p.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td>
+                             <select id="edit-model-${globalIndex}" style="width: 100%;" required>
+                                <option value="${p.model}">${p.model}</option>
+                            </select> 
+                            <div style="margin-top: 5px;">
+                                <select id="edit-subType-${globalIndex}" style="width: 100%;" required>
+                                    <option value="${p.subType}">${p.subType}</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td class                        <td class="count-balance">**${totalProductBalance}**</td>
+                        <td>
+                             <select id="edit-location-${globalIndex}" style="width: 100%;" required>
+                                ${locations.map(loc => `<option value="${loc}" ${p.location === loc ? 'selected' : ''}>${loc}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" id="edit-count-${globalIndex}" value="${p.balance}" min="0" placeholder="الرصيد الفعلي">
+                        </td>
+                        <td colspan="4">التعديل يتم على الرصيد الفعلي لهذه الدفعة فقط</td>
+                        <td>${new Date(p.date).toLocaleDateString('ar-EG')}</td>
+                        <td><button onclick="saveEdit(${globalIndex})" style="background:#28a745;">💾 حفظ</button></td>
+                        <td><button onclick="cancelEdit()" style="background:#444;">❌ إلغاء</button></td>`;
+                    } else {
+                        html += `
+                        <td>${p.type}</td>
+                        <td>**${p.model}** <br> (${p.subType})</td>
+                        <td class="count-balance">**${totalProductBalance}**</td>
+                        <td class="count-location">**${p.location}**</td>
+                        <td class="count-balance">**${p.balance}**</td>
+                        <td class="count-in">${p.inMonth || 0}</td>
+                        <td class="count-out">${p.outMonth || 0}</td>
+                        <td class="count-in">${p.inYear || 0}</td>
+                        <td class="count-out">${p.outYear || 0}</td>
+                        <td>${new Date(p.date).toLocaleDateString('ar-EG')}</td>
+                        <td><button onclick="edit(${globalIndex})" style="background:#007bff;">✏️ تعديل</button></td>
+                        <td><button onclick="del(${globalIndex})" style="background:#dc3545;">❌ حذف الدفعة</button></td>`;
+                    }
+
+                    html += `</tr>`;
+                });
+            }
+            html += `</tbody></table></div>`;
+            return html;
+        }
+
+        // --- 9. وظائف تفعيل ومتابعة الصادرات (Outgos View) ---
+
+        function renderOutgos() {
+            outgosDiv.innerHTML = "";
+            const selectedCompany = outgoCompanyFilter.value;
+            const selectedMainType = outgoMainTypeFilter.value;
+            const filterTime = outgoTimeFilter.value;
+
+            // تصفية السجلات للحصول على حركات الصادر فقط (الخارج الصافي) مع استبعاد سجلات النظام
+            let filteredOutgos = logs.filter(l => {
+                const isOutgoing = l.type.includes('خارج') && !l.type.includes('تحويل');
+                if (!isOutgoing) return false;
+                if (l.isSystemLog) return false; // استبعاد سجلات النظام
+
+                const isCompanyMatch = !selectedCompany || l.brand === selectedCompany;
+                const isMainTypeMatch = !selectedMainType || l.itemType === selectedMainType;
+
+                let isTimeMatch = true;
+                if (filterTime !== 'all') {
+                    const logDate = new Date(l.date);
+                    const now = new Date();
+                    if (filterTime === 'month') {
+                        isTimeMatch = logDate.getFullYear() === now.getFullYear() && logDate.getMonth() === now.getMonth();
+                    } else if (filterTime === 'year') {
+                        isTimeMatch = logDate.getFullYear() === now.getFullYear();
+                    }
+                }
+
+                return isCompanyMatch && isMainTypeMatch && isTimeMatch;
+            });
+
+            filteredOutgos.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filteredOutgos.length === 0) {
+                outgosDiv.innerHTML = `<p style="text-align: center; color: #00c0ff; font-size: 1.2em; margin-top: 30px;">
+                    لا توجد حركات صادر (صرف) صافية مسجلة حالياً تطابق معايير التصفية.
+                </p>`;
+                return;
+            }
+
+            // تجميع السجلات حسب المنتج
+            const groupedOutgos = filteredOutgos.reduce((acc, log) => {
+                const key = `${log.brand}|${log.itemType}|${log.model}|${log.subType}`;
+                if (!acc[key]) {
+                    acc[key] = {
+                        title: `${log.brand} | ${log.itemType} | ${log.model} (${log.subType})`,
+                        logs: [],
+                        totalOutgoing: 0
+                    };
+                }
+
+                acc[key].logs.push(log);
+                acc[key].totalOutgoing += log.count;
+                return acc;
+            }, {});
+
+            // إنشاء واجهة قابلة للطي (Accordion)
+            let html = `<div class="log-accordion">`;
+            Object.keys(groupedOutgos).sort((a, b) => groupedOutgos[a].title.localeCompare(b.title)).forEach((key, index) => {
+                const group = groupedOutgos[key];
+
+                html += `
+                    <div class="accordion-item">
+                        <div class="accordion-header" style="background: #dc3545;" onclick="toggleAccordion(this, 'outgo-content-${index}')">
+                            <i class="fas fa-truck-moving" style="margin-left: 10px;"></i>
+                            <span>${group.title}</span>
+                            <span>إجمالي المصروف: <span style="font-size: 1.2em; color: #ffeb3b;">${group.totalOutgoing}</span> قطعة</span>
+                        </div>
+                        <div class="accordion-content" id="outgo-content-${index}">
+                            ${generateOutgoGroupTable(group.logs)}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            outgosDiv.innerHTML = html;
+        }
+
+        function generateOutgoGroupTable(logsList) {
+            let tableHtml = `
+            <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 15%;">الموقع المصروف منه</th>
+                    <th style="width: 10%;">الكمية</th>
+                    <th style="width: 25%;">المسؤول عن الصرف</th>
+                    <th style="width: 20%;">التاريخ والوقت</th>
+                    <th style="width: 5%;">حذف</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+            logsList.forEach((l, i) => {
+                const logDateTime = new Date(l.date).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+                const globalLogIndex = logs.indexOf(l);
+
+                tableHtml += `<tr class="log-out">
+                    <td>${i + 1}</td>
+                    <td>${l.location || 'غير محدد'}</td>
+                    <td><span class="count-out">**${l.count}**</span></td>
+                    <td>${l.seller || 'غير محدد'}</td>
+                    <td>${logDateTime}</td>
+                    <td><button onclick="deleteLogEntry(${globalLogIndex})" style="background:#dc3545; padding: 5px 8px; font-size: 12px;">حذف</button></td>
+                </tr>`;
+            });
+
+            tableHtml += `</tbody></table>`;
+            return tableHtml;
+        }
+
+        // --- 10. وظائف التقارير والسجلات العامة (Logs/Reports View) ---
+
+        function showInventory() {
+            const selectedCompany = inventoryCompany.value;
+            const selectedMainType = inventoryMainType.value;
+            const filterTime = timeFilter.value;
+            const selectedMovementType = movementTypeFilter.value;
+
+            // تصفية السجلات مع استبعاد سجلات النظام
+            let filteredLogs = logs.filter(l => {
+                if (l.isSystemLog) return false; // استبعاد سجلات النظام من التقارير الرئيسية
+                
+                const isCompanyMatch = !selectedCompany || l.brand === selectedCompany;
+                const isMainTypeMatch = !selectedMainType || l.itemType === selectedMainType;
+
+                let isTypeMatch = selectedMovementType === 'all' ||
+                    (selectedMovementType === 'وارد' && l.type.includes('وارد') && !l.type.includes('تحويل')) ||
+                    (selectedMovementType === 'خارج' && l.type.includes('خارج') && !l.type.includes('تحويل')) ||
+                    (selectedMovementType === 'تحويل' && l.type.includes('تحويل'));
+
+                let isTimeMatch = true;
+                if (filterTime !== 'all') {
+                    const logDate = new Date(l.date);
+                    const now = new Date();
+                    if (filterTime === 'month') {
+                        isTimeMatch = logDate.getFullYear() === now.getFullYear() && logDate.getMonth() === now.getMonth();
+                    } else if (filterTime === 'year') {
+                        isTimeMatch = logDate.getFullYear() === now.getFullYear();
+                    }
+                }
+
+                return isCompanyMatch && isMainTypeMatch && isTypeMatch && isTimeMatch;
+            });
+
+            filteredLogs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let html = '';
+
+            if (filteredLogs.length === 0) {
+                inventoryDiv.innerHTML = `<p style="color:#dc3545; font-weight:bold;">❌ لا توجد سجلات مطابقة لمعايير التصفية المحددة.</p>`;
+                return;
+            }
+
+            // تجميع السجلات حسب الصنف الفريد
+            const groupedLogs = filteredLogs.reduce((acc, log) => {
+                const key = `${log.brand}|${log.itemType}|${log.model}|${log.subType}`;
+                if (!acc[key]) {
+                    acc[key] = {
+                        title: `${log.brand} | ${log.itemType} | ${log.model} (${log.subType})`,
+                        logs: [],
+                        totalIncoming: 0,
+                        totalOutgoing: 0
+                    };
+                }
+
+                acc[key].logs.push(log);
+                if (log.type.includes('وارد') && !log.type.includes('تحويل')) { 
+                    acc[key].totalIncoming += log.count; 
+                }
+                if (log.type.includes('خارج') && !log.type.includes('تحويل')) { 
+                    acc[key].totalOutgoing += log.count; 
+                }
+
+                return acc;
+            }, {});
+
+            // إنشاء واجهة قابلة للطي
+            html += `<div class="log-accordion">`;
+            Object.keys(groupedLogs).sort((a, b) => groupedLogs[a].title.localeCompare(b.title)).forEach((key, index) => {
+                const group = groupedLogs[key];
+                const groupHtml = generateLogGroupTable(group.logs);
+
+                html += `
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this, 'accordion-content-${index}')">
+                            <i class="fas fa-box" style="margin-left: 10px;"></i>
+                            <span>${group.title}</span>
+                            <span>
+                                وارد كلي صافي: <span class="count-in" style="margin-left: 10px;">${group.totalIncoming}</span>
+                                صادر كلي صافي: <span class="count-out">${group.totalOutgoing}</span>
+                            </span>
+                        </div>
+                        <div class="accordion-content" id="accordion-content-${index}">
+                            ${groupHtml}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            inventoryDiv.innerHTML = html;
+        }
+
+        function generateLogGroupTable(logsList) {
+            let tableHtml = `
+            <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 15%;">نوع الحركة</th>
+                    <th style="width: 10%;">الموقع</th>
+                    <th style="width: 8%;">الكمية</th>
+                    <th style="width: 25%;">المسؤول / المستلم / ملاحظات</th>
+                    <th style="width: 15%;">التاريخ والوقت</th>
+                    <th style="width: 5%;">حذف</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+            logsList.forEach((l, i) => {
+                const isIncoming = l.type.includes('وارد') && !l.type.includes('تحويل');
+                const isOutgoing = l.type.includes('خارج') && !l.type.includes('تحويل');
+                const isTransfer = l.type.includes('تحويل');
+
+                let rowClass = '';
+                let handlerNote = '';
+                let countColorClass = '';
+
+                if (isIncoming) {
+                    rowClass = 'log-in';
+                    countColorClass = 'count-in';
+                    handlerNote = l.receiver || 'غير محدد';
+                } else if (isOutgoing) {
+                    rowClass = 'log-out';
+                    countColorClass = 'count-out';
+                    handlerNote = l.seller || 'غير محدد';
+                } else if (isTransfer) {
+                    rowClass = '';
+                    countColorClass = 'count-balance';
+                    handlerNote = l.note || 'تحويل داخلي';
+                } else {
+                    rowClass = '';
+                    countColorClass = 'count-balance';
+                    handlerNote = 'غير محدد';
+                }
+
+                const logDateTime = new Date(l.date).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+                const globalLogIndex = logs.indexOf(l);
+
+                tableHtml += `<tr class="${rowClass}">
+                    <td>${i + 1}</td>
+                    <td>${l.type}</td>
+                    <td>${l.location || 'غير محدد'}</td>
+                    <td><span class="${countColorClass}">**${l.count}**</span></td>
+                    <td>${handlerNote}</td>
+                    <td>${logDateTime}</td>
+                    <td><button onclick="deleteLogEntry(${globalLogIndex})" style="background:#dc3545; padding: 5px 8px; font-size: 12px;">حذف</button></td>
+                </tr>`;
+            });
+
+            tableHtml += `</tbody></table>`;
+            return tableHtml;
+        }
+
+        function toggleAccordion(headerElement, contentId) {
+            const content = document.getElementById(contentId);
+            const isActive = content.classList.contains('active');
+
+            document.querySelectorAll('.accordion-content.active').forEach(c => {
+                c.classList.remove('active');
+            });
+
+            if (!isActive) {
+                content.classList.add('active');
+            }
+        }
+
+        function deleteLogEntry(index) {
+            if (confirm("⚠️ هل أنت متأكد من حذف هذا السجل؟ لاحظ أن هذا لن يقوم تلقائيًا بتعديل رصيد المنتج الفعلي في المخزن. يجب عليك تعديل الرصيد يدوياً في صفحة 'متابعة الواردات'.")) {
+                logs.splice(index, 1);
+                saveAll();
+                showInventory();
+                renderOutgos();
+                updateDashboardSummary();
+                alert("✅ تم حذف السجل بنجاح. تذكر مراجعة وتعديل رصيد المنتج المتأثر في المخزن إذا لزم الأمر.");
+            }
+        }
+
+        // --- 11. وظائف إدارة الأصناف (Management View) ---
+
+        function renderManagementSections() {
+            renderGenericList('locations');
+            renderGenericList('receivers');
+            renderGenericList('sellers');
+            renderProductTypesManagement();
+        }
+
+        function renderGenericList(type) {
+            const listEl = document.getElementById(`${type}List`);
+            const data = (type === 'locations' ? locations : (type === 'receivers' ? receivers : sellers));
+            listEl.innerHTML = '';
+            data.sort((a, b) => a.localeCompare(b)).forEach(item => {
+                listEl.innerHTML += `<li><span class="list-item">${item}</span> <button class="delete-btn" onclick="deleteGenericItem('${type}', '${item}')">x</button></li>`;
+            });
+        }
+
+        function addGenericItem(type) {
+            const inputEl = document.getElementById(`new${type.charAt(0).toUpperCase() + type.slice(1, -1)}Input`);
+            const newItem = inputEl.value.trim();
+            const data = (type === 'locations' ? locations : (type === 'receivers' ? receivers : sellers));
+
+            if (newItem && !data.includes(newItem)) {
+                data.push(newItem);
+                inputEl.value = '';
+                saveAll();
+                renderGenericList(type);
+                updateLocationList();
+                updateReceiverList();
+            } else if (newItem) {
+                alert("⚠️ هذا العنصر موجود بالفعل.");
+            }
+        }
+
+        function deleteGenericItem(type, item) {
+            const data = (type === 'locations' ? locations : (type === 'receivers' ? receivers : sellers));
+            const index = data.indexOf(item);
+            if (index > -1) {
+                if (confirm(`هل أنت متأكد من حذف ${item} من قائمة ${type}؟`)) {
+                    data.splice(index, 1);
+                    saveAll();
+                    renderGenericList(type);
+                    updateLocationList();
+                    updateReceiverList();
+                }
+            }
+        }
+
+        function renderProductTypesManagement() {
+            const managementDiv = document.getElementById('productTypesManagement');
+            managementDiv.innerHTML = '';
+
+            Object.keys(PRODUCT_CATEGORIES).sort((a, b) => a.localeCompare(b)).forEach(type => {
+                const data = PRODUCT_CATEGORIES[type];
+                let html = `
+                    <div style="border: 1px solid #333; padding: 15px; margin-top: 10px; border-radius: 8px; background: #1e1e1e;">
+                        <h4 style="color: #00c0ff; margin-top: 0; display: flex; justify-content: space-between; align-items: center;">
+                            ${type} 
+                            <span>
+                                <button onclick="editMainType('${type}')" style="background:#007bff; padding: 5px 10px; margin: 0;">✏️ تعديل الاسم</button>
+                                <button onclick="deleteMainType('${type}')" style="background:#dc3545; padding: 5px 10px; margin: 0;">❌ حذف النوع</button>
+                            </span>
+                        </h4>
+
+                        <div class="management-section">
+                            <h5 style="flex-basis: 100%; border-bottom: 1px dashed #444; padding-bottom: 5px; color: #b0b0b0;">إدارة الموديلات (Models)</h5>
+                            <input type="text" id="newModel-${type}" placeholder="موديل جديد (مثلاً: C201)" style="width: 250px;">
+                            <button onclick="addSubTypeOrModelOrBrand('${type}', 'models')">➕ إضافة موديل</button>
+                            <div style="flex-basis: 100%;">`;
+                data.models.sort((a, b) => a.localeCompare(b)).forEach(m => {
+                    html += `<span class="list-item">${m} <button class="delete-btn" onclick="deleteSubTypeOrModelOrBrand('${type}', 'models', '${m}')">x</button></span>`;
+                });
+                html += `</div>
+                        </div>
+
+                        <div class="management-section">
+                            <h5 style="flex-basis: 100%; border-bottom: 1px dashed #444; padding-bottom: 5px; color: #b0b0b0;">إدارة الأنواع الفرعية (Sub Types)</h5>
+                            <input type="text" id="newSubType-${type}" placeholder="نوع فرعي جديد (مثلاً: 1/2 حصان)" style="width: 250px;">
+                            <button onclick="addSubTypeOrModelOrBrand('${type}', 'subTypes')">➕ إضافة نوع فرعي</button>
+                            <div style="flex-basis: 100%;">`;
+                data.subTypes.sort((a, b) => a.localeCompare(b)).forEach(s => {
+                    html += `<span class="list-item">${s} <button class="delete-btn" onclick="deleteSubTypeOrModelOrBrand('${type}', 'subTypes', '${s}')">x</button></span>`;
+                });
+                html += `</div>
+                        </div>
+
+                        <div class="management-section">
+                            <h5 style="flex-basis: 100%; border-bottom: 1px dashed #444; padding-bottom: 5px; color: #b0b0b0;">إدارة الشركات المصنعة (Brands)</h5>
+                            <input type="text" id="newBrand-${type}" placeholder="شركة جديدة (مثلاً: Grundfos)" style="width: 250px;">
+                            <button onclick="addSubTypeOrModelOrBrand('${type}', 'brands')">➕ إضافة شركة</button>
+                            <div style="flex-basis: 100%;">`;
+                data.brands.sort((a, b) => a.localeCompare(b)).forEach(b => {
+                    html += `<span class="list-item">${b} <button class="delete-btn" onclick="deleteSubTypeOrModelOrBrand('${type}', 'brands', '${b}')">x</button></span>`;
+                });
+                html += `</div>
+                        </div>
+                    </div>`;
+                managementDiv.innerHTML += html;
+            });
+        }
+
+        function addMainType() {
+            const newType = document.getElementById('newMainType').value.trim();
+            if (newType && !PRODUCT_CATEGORIES[newType]) {
+                PRODUCT_CATEGORIES[newType] = {
+                    subTypes: ['مخصص'],
+                    models: ['موديل أساسي'],
+                    brands: ['عام']
+                };
+                document.getElementById('newMainType').value = '';
+                saveAll();
+                renderProductTypesManagement();
+                updateMainTypeList();
+                alert(`✅ تم إضافة النوع الرئيسي: ${newType}`);
+            } else if (newType) {
+                alert("⚠️ هذا النوع الرئيسي موجود بالفعل أو الاسم غير صحيح.");
+            }
+        }
+
+        function editMainType(oldType) {
+            const newType = prompt(`إعادة تسمية النوع الرئيسي '${oldType}':`, oldType);
+            if (newType && newType.trim() !== oldType) {
+                const trimmedNewType = newType.trim();
+                if (PRODUCT_CATEGORIES[trimmedNewType]) {
+                    alert("⚠️ هذا الاسم موجود بالفعل.");
+                    return;
+                }
+
+                products.forEach(p => {
+                    if (p.type === oldType) p.type = trimmedNewType;
+                });
+                logs.forEach(l => {
+                    if (l.itemType === oldType) l.itemType = trimmedNewType;
+                });
+
+                PRODUCT_CATEGORIES[trimmedNewType] = PRODUCT_CATEGORIES[oldType];
+                delete PRODUCT_CATEGORIES[oldType];
+
+                saveAll();
+                renderProductTypesManagement();
+                updateMainTypeList();
+                alert(`✅ تم تعديل اسم النوع الرئيسي من '${oldType}' إلى '${trimmedNewType}'.`);
+            }
+        }
+
+        function deleteMainType(type) {
+            if (confirm(`⚠️ هل أنت متأكد من حذف النوع الرئيسي: ${type}؟ سيؤدي هذا لحذف كل الإعدادات المرتبطة به ولن يؤثر على المنتجات الموجودة في المخزون.`)) {
+                delete PRODUCT_CATEGORIES[type];
+                saveAll();
+                renderProductTypesManagement();
+                updateMainTypeList();
+                alert(`✅ تم حذف النوع الرئيسي: ${type}`);
+            }
+        }
+
+        function addSubTypeOrModelOrBrand(mainType, listType) {
+            let inputId;
+            let listName;
+
+            if (listType === 'subTypes') {
+                inputId = `newSubType-${mainType}`;
+                listName = 'النوع الفرعي/القدرة';
+            } else if (listType === 'models') {
+                inputId = `newModel-${mainType}`;
+                listName = 'الموديل';
+            } else if (listType === 'brands') {
+                inputId = `newBrand-${mainType}`;
+                listName = 'الشركة';
+            }
+
+            const inputEl = document.getElementById(inputId);
+            const newItem = inputEl.value.trim();
+            const list = PRODUCT_CATEGORIES[mainType][listType];
+
+            if (newItem && !list.includes(newItem)) {
+                list.push(newItem);
+                inputEl.value = '';
+                saveAll();
+                renderProductTypesManagement();
+                updateDependentLists();
+            } else if (newItem) {
+                alert(`⚠️ هذا ${listName} موجود بالفعل أو الاسم غير صحيح.`);
+            }
+        }
+
+        function deleteSubTypeOrModelOrBrand(mainType, listType, item) {
+            const list = PRODUCT_CATEGORIES[mainType][listType];
+            const listName = listType === 'subTypes' ? 'النوع الفرعي/القدرة' : (listType === 'models' ? 'الموديل' : 'الشركة');
+
+            if (confirm(`هل أنت متأكد من حذف ${listName}: ${item} من النوع ${mainType}؟`)) {
+                const index = list.indexOf(item);
+                if (index > -1) {
+                    list.splice(index, 1);
+                    saveAll();
+                    renderProductTypesManagement();
+                    updateDependentLists();
+                }
+            }
+        }
+
+        // --- 12. وظائف التعديل والحذف (Incomes View) ---
+
+        function edit(index) {
+            if (currentlyEditingIndex !== null) {
+                alert("⚠️ يرجى حفظ أو إلغاء التعديل الحالي أولاً.");
+                return;
+            }
+            currentlyEditingIndex = index;
+            render();
+            document.getElementById(`row-${index}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const product = products[index];
+            updateEditDependentLists(index);
+        }
+
+        function updateEditDependentLists(globalIndex) {
+            const row = document.getElementById(`row-${globalIndex}`);
+            if (!row) return;
+
+            const product = products[globalIndex];
+            const typeSelect = row.querySelector(`#edit-type-${globalIndex}`);
+            const modelSelect = row.querySelector(`#edit-model-${globalIndex}`);
+            const subTypeSelect = row.querySelector(`#edit-subType-${globalIndex}`);
+            
+            const selectedType = typeSelect ? typeSelect.value : product.type;
+            const typeData = PRODUCT_CATEGORIES[selectedType];
+
+            if (!typeData) return;
+
+            if (modelSelect) {
+                modelSelect.innerHTML = typeData.models.sort((a, b) => a.localeCompare(b)).map(m =>
+                    `<option value="${m}" ${m === product.model ? 'selected' : ''}>${m}</option>`
+                ).join('');
+            }
+
+            if (subTypeSelect) {
+                subTypeSelect.innerHTML = typeData.subTypes.sort((a, b) => a.localeCompare(b)).map(s =>
+                    `<option value="${s}" ${s === product.subType ? 'selected' : ''}>${s}</option>`
+                ).join('');
+            }
+
+            if (typeSelect) {
+                typeSelect.onchange = () => updateEditDependentLists(globalIndex);
+            }
+        }
+
+        function cancelEdit() {
+            currentlyEditingIndex = null;
+            render();
+        }
+
+        function saveEdit(index) {
+            const row = document.getElementById(`row-${index}`);
+            const newType = row.querySelector(`#edit-type-${index}`).value;
+            const newModel = row.querySelector(`#edit-model-${index}`).value;
+            const newSubType = row.querySelector(`#edit-subType-${index}`).value;
+            const newLocation = row.querySelector(`#edit-location-${index}`).value.trim();
+            const newCount = parseInt(row.querySelector(`#edit-count-${index}`).value) || 0;
+            const oldProduct = products[index];
+
+            if (!newType || !newModel || !newSubType || !newLocation || newCount < 0) {
+                alert("⚠️ يرجى إدخال قيم صحيحة لجميع الحقول.");
+                return;
+            }
+
+            const oldBalance = oldProduct.count;
+            const countDifference = newCount - oldBalance;
+
+            if (countDifference !== 0) {
+                logs.push({
+                    type: countDifference > 0 ? 'وارد (تعديل الرصيد)' : 'خارج (تعديل الرصيد)',
+                    brand: oldProduct.brand,
+                    itemType: newType,
+                    model: newModel,
+                    subType: newSubType,
+                    location: newLocation,
+                    count: Math.abs(countDifference),
+                    date: new Date().toISOString(),
+                    receiver: 'تعديل مباشر',
+                    note: `تعديل الرصيد الفعلي للدفعة في ${oldProduct.location} من ${oldBalance} إلى ${newCount}`,
+                    isSystemLog: true // ✅ تم إضافة علامة سجل نظام
+                });
+            }
+
+            products[index].type = newType;
+            products[index].model = newModel;
+            products[index].subType = newSubType;
+            products[index].location = newLocation;
+            products[index].count = newCount;
+
+            if (newCount === 0) {
+                products.splice(index, 1);
+            }
+
+            currentlyEditingIndex = null;
+            saveAll();
+            render();
+        }
+
+        function del(i) {
+            if (currentlyEditingIndex !== null) {
+                alert("⚠️ يرجى حفظ أو إلغاء التعديل الحالي أولاً.");
+                return;
+            }
+            const productToDelete = products[i];
+
+            if (confirm(`هل أنت متأكد من حذف هذه الدفعة بالكامل: ${productToDelete.type} - ${productToDelete.model} - ${productToDelete.subType} - الموقع: ${productToDelete.location}؟ سيتم فقدان رصيد **${productToDelete.count}** قطعة!`)) {
+
+                logs.push({
+                    type: 'خارج (حذف دفعة)',
+                    brand: productToDelete.brand,
+                    itemType: productToDelete.type,
+                    model: productToDelete.model,
+                    subType: productToDelete.subType,
+                    location: productToDelete.location,
+                    count: productToDelete.count,
+                    date: new Date().toISOString(),
+                    seller: 'حذف مباشر من المخزون',
+                    note: `حذف دفعة كاملة من المخزون برصيد ${productToDelete.count}`,
+                    isSystemLog: true // ✅ تم إضافة علامة سجل نظام
+                });
+
+                products.splice(i, 1);
+
+                saveAll();
+                render();
+            }
+        }
+
+        function updateDashboardSummary() {
+            const { inventoryWithMovement, totalBalances } = calculateProductMovement();
+
+            const totalQuantity = Object.values(totalBalances).reduce((sum, count) => sum + count, 0);
+            const totalItems = Object.keys(totalBalances).length;
+
+            const lowStock = inventoryWithMovement.filter(p => p.balance > 0 && p.balance <= LOW_STOCK_THRESHOLD);
+            const lowStockUniqueItems = new Set(lowStock.map(p => `${p.brand}|${p.type}|${p.model}|${p.subType}`)).size;
+
+            totalQuantityEl.innerText = totalQuantity;
+            totalItemsEl.innerText = totalItems;
+            lowStockCountEl.innerText = lowStockUniqueItems;
+
+            renderLowStock(lowStock);
+        }
+
+        function renderLowStock(lowStockProducts) {
+            lowStockDiv.innerHTML = '';
+
+            if (lowStockProducts.length === 0) {
+                lowStockDiv.innerHTML = `<p style="text-align: center; color: #28a745;">👍 لا توجد أصناف حاليًا تحتاج لتنبيه عاجل.</p>`;
+                return;
+            }
+
+            const summary = lowStockProducts.reduce((acc, p) => {
+                const key = `${p.brand} | ${p.type} | ${p.model} (${p.subType})`;
+                if (!acc[key]) {
+                    acc[key] = { totalBalance: 0, locations: [] };
+                }
+                acc[key].totalBalance += p.balance;
+                acc[key].locations.push({ loc: p.location, count: p.balance });
+                return acc;
+            }, {});
+
+            let html = `<table style="min-width: 800px; margin: 0 auto;">
+                <thead>
+                    <tr>
+                        <th>المنتج (الشركة | النوع | الموديل | الصنف)</th>
+                        <th>الرصيد الكلي</th>
+                        <th>المواقع ورصيدها</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            Object.keys(summary).sort().forEach(key => {
+                const item = summary[key];
+                const locationDetails = item.locations.map(l =>
+                    `<span style="background: #381b1e; color: #ff9999; padding: 3px 6px; border-radius: 4px; margin: 2px; border: 1px solid #dc3545;">${l.loc}: ${l.count}</span>`
+                ).join('');
+
+                html += `<tr class="low">
+                    <td style="text-align: right; font-weight: bold;">${key}</td>
+                    <td class="count-out">${item.totalBalance}</td>
+                    <td style="text-align: right;">${locationDetails}</td>
+                </tr>`;
+            });
+
+            html += `</tbody></table>`;
+            lowStockDiv.innerHTML = html;
+        }
+
+        function generateInventoryReport(isPrint = false) {
+            const { inventoryWithMovement, totalBalances } = calculateProductMovement();
+
+            const summaryData = {};
+            inventoryWithMovement.forEach(p => {
+                const key = `${p.brand}|${p.type}|${p.model}|${p.subType}`;
+                if (!summaryData[key]) {
+                    summaryData[key] = {
+                        brand: p.brand,
+                        type: p.type,
+                        model: p.model,
+                        subType: p.subType,
+                        totalBalance: 0,
+                        inMonth: 0,
+                        outMonth: 0,
+                        inYear: 0,
+                        outYear: 0,
+                        locations: {}
+                    };
+                }
+
+                summaryData[key].totalBalance += p.balance;
+                summaryData[key].inMonth = p.inMonth;
+                summaryData[key].outMonth = p.outMonth;
+                summaryData[key].inYear = p.inYear;
+                summaryData[key].outYear = p.outYear;
+                summaryData[key].locations[p.location] = (summaryData[key].locations[p.location] || 0) + p.balance;
+            });
+
+            let reportTableHtml = `
+                <table style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">الشركة</th>
+                            <th style="width: 15%;">النوع الرئيسي</th>
+                            <th style="width: 20%;">الموديل/الصنف</th>
+                            <th style="width: 10%;">الرصيد الكلي</th>
+                            <th style="width: 25%;">تفاصيل الموقع والأرصدة</th>
+                            <th style="width: 10%;">وارد الشهر</th>
+                            <th style="width: 10%;">صادر الشهر</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            Object.values(summaryData).sort((a, b) => a.brand.localeCompare(b.brand) || a.type.localeCompare(b.type)).forEach(item => {
+                const locationDetails = Object.keys(item.locations).map(loc =>
+                    `<span style="background: #141414; color: #00c0ff; padding: 3px 6px; border-radius: 4px; margin: 2px; display: inline-block;">${loc}: **${item.locations[loc]}**</span>`
+                ).join(' ');
+
+                reportTableHtml += `
+                    <tr>
+                        <td>${item.brand}</td>
+                        <td>${item.type}</td>
+                        <td>**${item.model}** (${item.subType})</td>
+                        <td class="count-balance">**${item.totalBalance}**</td>
+                        <td style="text-align: right;">${locationDetails}</td>
+                        <td class="count-in">${item.inMonth}</td>
+                        <td class="count-out">${item.outMonth}</td>
+                    </tr>`;
+            });
+
+                    reportTableHtml += `</tbody></table>`;
+
+            const title = `تقرير الجرد الإجمالي بتاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
+            document.getElementById('detailed-report-title').innerText = title;
+            document.getElementById('detailed-report-table-container').innerHTML = reportTableHtml;
+            document.getElementById('detailed-report-modal').style.display = 'flex';
+
+            if (isPrint) {
+                setTimeout(printDetailedReport, 500);
+            }
+        }
+
+        function showDetailedReport(brandName) {
+            // تصفية السجلات مع استبعاد سجلات النظام
+            const brandLogs = logs.filter(l => l.brand === brandName && !l.isSystemLog).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let reportTableHtml = `
+            <table style="min-width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">التاريخ</th>
+                        <th style="width: 15%;">النوع الرئيسي</th>
+                        <th style="width: 15%;">الموديل/الصنف</th>
+                        <th style="width: 10%;">الموقع</th>
+                        <th style="width: 10%;">الحركة</th>
+                        <th style="width: 10%;">الكمية</th>
+                        <th style="width: 30%;">المسؤول/المستلم/الملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            brandLogs.forEach(l => {
+                const dateString = new Date(l.date).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+
+                let typeClass = '';
+                let handler = '';
+                let countColorClass = '';
+
+                if (l.type.includes('وارد') && !l.type.includes('تحويل')) {
+                    typeClass = 'log-in';
+                    countColorClass = 'count-in';
+                    handler = l.receiver || 'غير محدد';
+                } else if (l.type.includes('خارج') && !l.type.includes('تحويل')) {
+                    typeClass = 'log-out';
+                    countColorClass = 'count-out';
+                    handler = l.seller || 'غير محدد';
+                } else if (l.type.includes('تحويل')) {
+                    typeClass = '';
+                    countColorClass = 'count-balance';
+                    handler = l.note || 'تحويل داخلي';
+                } else {
+                    typeClass = '';
+                    countColorClass = 'count-balance';
+                    handler = 'غير محدد';
+                }
+
+                reportTableHtml += `
+                    <tr class="${typeClass}">
+                        <td>${dateString}</td>
+                        <td>${l.itemType}</td>
+                        <td>**${l.model}** (${l.subType})</td>
+                        <td>${l.location || 'غير محدد'}</td>
+                        <td class="${countColorClass}">**${l.type}**</td>
+                        <td class="${countColorClass}">**${l.count}**</td>
+                        <td>${handler}</td>
+                    </tr>`;
+            });
+
+            reportTableHtml += `</tbody></table>`;
+
+            const title = `سجل حركة شركة: ${brandName}`;
+            document.getElementById('detailed-report-title').innerText = title;
+            document.getElementById('detailed-report-table-container').innerHTML = reportTableHtml;
+            document.getElementById('detailed-report-modal').style.display = 'flex';
+        }
+
+        function closeDetailedReportModal() {
+            document.getElementById('detailed-report-modal').style.display = 'none';
+        }
+
+        function printDetailedReport() {
+            const modalContent = document.getElementById('detailed-report-content').innerHTML;
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>تقرير جرد/حركة</title>');
+            printWindow.document.write('<style>');
+            printWindow.document.write('body { font-family: Tahoma, Arial, sans-serif; direction: rtl; text-align: right; background: #fff; color: #000; }');
+            printWindow.document.write('table { width: 100%; border-collapse: collapse; font-size: 10pt; margin-top: 20px;}');
+            printWindow.document.write('th, td { border: 1px solid #333; padding: 8px 5px; text-align: center; vertical-align: middle; background: #fff; color: #000; }');
+            printWindow.document.write('th { background: #007bff; color: white; }');
+            printWindow.document.write('.count-in { color: #28a745; font-weight: bold; }');
+            printWindow.document.write('.count-out { color: #dc3545; font-weight: bold; }');
+            printWindow.document.write('.count-balance { color: #007bff; font-weight: bold; }');
+            printWindow.document.write('button { display: none; }');
+            printWindow.document.write('</style></head><body>');
+            printWindow.document.write(modalContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function performSearch() {
+            searchTerm = searchBox.value.trim();
+            render();
+        }
+
+        function resetSearch() {
+            searchTerm = "";
+            searchBox.value = "";
+            render();
+        }
+
+        document.getElementById("searchBox").addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+            document.getElementById("resetBtn").style.display = searchBox.value.trim().length > 0 ? 'inline-block' : 'none';
+        });
+
+        function handleCustomSubType() {
+            if (productSubType.value === 'مخصص') {
+                customTitle.style.display = 'block';
+                customTitle.value = '';
+                customTitle.focus();
+            } else {
+                customTitle.style.display = 'none';
+            }
+        }
+
+        // --- 13. وظائف استيراد وتصدير البيانات ---
+
+        function exportAllData() {
+            const allData = {
+                products: products,
+                logs: logs,
+                sellers: sellers,
+                receivers: receivers,
+                PRODUCT_CATEGORIES: PRODUCT_CATEGORIES,
+                locations: locations,
+                version: "Sardi_v23_dark_final",
+                timestamp: new Date().toISOString()
+            };
+
+            const dataStr = JSON.stringify(allData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+
+            const exportFileDefaultName = 'Sardi_Inventory_Backup_v23_Dark_' + new Date().toISOString().slice(0, 10) + '.json';
+
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+
+            alert("✅ تم تصدير البيانات بنجاح! يرجى حفظ الملف (JSON) في مكان آمن.");
+        }
+
+        function importAllData(event) {
+            if (!confirm("⚠️ تحذير: استيراد البيانات سيقوم باستبدال **جميع** بيانات المخزون الحالية! هل أنت متأكد؟")) {
+                event.target.value = '';
+                return;
+            }
+
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+
+                    if (importedData.products && importedData.logs && importedData.PRODUCT_CATEGORIES && importedData.locations) {
+                        products = importedData.products || [];
+                        logs = importedData.logs || [];
+                        sellers = importedData.sellers || [];
+                        receivers = importedData.receivers || [];
+                        PRODUCT_CATEGORIES = importedData.PRODUCT_CATEGORIES || {};
+                        locations = importedData.locations || [];
+
+                        saveAll();
+
+                        updateMainTypeList();
+                        updateLocationList();
+                        updateReceiverList();
+                        updateFilterLists();
+                        updateOutgoProductList();
+                        updateTransferProductList();
+                        updateDashboardSummary();
+                        render();
+                        switchView('dashboard');
+
+                        alert(`✅ تم استيراد البيانات بنجاح! إصدار الملف: ${importedData.version || 'غير محدد'}`);
+                    } else {
+                        throw new Error("ملف البيانات غير مكتمل أو غير صالح.");
+                    }
+                } catch (error) {
+                    console.error("خطأ في استيراد البيانات:", error);
+                    alert(`❌ فشل في استيراد البيانات. يرجى التأكد من أن الملف بصيغة JSON وصالح. التفاصيل: ${error.message}`);
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- 14. تهيئة التطبيق عند التحميل ---
+        window.onload = () => {
+            updateMainTypeList();
+            updateLocationList();
+            updateReceiverList();
+            updateFilterLists();
+            updateOutgoProductList();
+            updateTransferProductList();
+            updateDashboardSummary();
+            switchView('dashboard');
+        };
+
+    </script>
+
+</body>
+
+</html>
